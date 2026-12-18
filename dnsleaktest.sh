@@ -48,7 +48,7 @@ Interpretation:
   Missing organizations and locations are enriched automatically when curl
   and Python 3 are installed (best effort; ${ENRICHMENT_BUDGET}s total budget).
   This sends resolver egress IPs to public RDAP services if needed; GeoIP
-  requests send /24 (IPv4) or /56 (IPv6) network addresses to ip.addr.tools.
+  requests send /24 (IPv4) or /56 (IPv6) network addresses to ipinfo.io.
   Provider ranges come from dnscheck.tools, just as in its browser UI.
   Existing DNS metadata is preserved. Locations are approximate GeoIP data,
   not proof of the physical location of an anycast resolver.
@@ -793,7 +793,7 @@ def get_geo(address):
         geo = ""
         try:
             encoded = urllib.parse.quote(network_ip, safe=":")
-            data = get_json("https://ip.addr.tools/" + encoded)
+            data = get_json(f"https://ipinfo.io/{encoded}/json")
             if isinstance(data, dict):
                 parts = [sanitize(data.get(key)) for key in ("city", "region", "country")]
                 geo = ", ".join(part for part in parts if part)
