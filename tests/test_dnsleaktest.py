@@ -256,7 +256,7 @@ class IntegrationTests(unittest.TestCase):
         self.set_http({
             "https://dnscheck.tools/known-ipranges.json":
                 [{"desc": "Cloudflare", "ranges": ["172.69.149.0/24"]}],
-            "https://ip.addr.tools/172.69.149.0":
+            "https://ipinfo.io/172.69.149.0/json":
                 {"city": "Munich", "region": "Bavaria", "country": "DE"},
         })
         # Automatic enrichment: the normal invocation needs no -e.
@@ -268,7 +268,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Missing metadata supplemented for 2/2 resolver(s)", result.stdout)
         self.assertCountEqual(self.http_calls(), [
             "https://dnscheck.tools/known-ipranges.json",
-            "https://ip.addr.tools/172.69.149.0",
+            "https://ipinfo.io/172.69.149.0/json",
         ])
 
     def test_transport_labels_cannot_hide_multiple_organizations(self):
@@ -278,8 +278,8 @@ class IntegrationTests(unittest.TestCase):
                 {"desc": "Cloudflare", "ranges": ["172.69.149.0/24"]},
                 {"desc": "Example DNS", "ranges": ["185.150.99.0/24"]},
             ],
-            "https://ip.addr.tools/172.69.149.0": {"city": "Frankfurt", "country": "DE"},
-            "https://ip.addr.tools/185.150.99.0": {"city": "Munich", "country": "DE"},
+            "https://ipinfo.io/172.69.149.0/json": {"city": "Frankfurt", "country": "DE"},
+            "https://ipinfo.io/185.150.99.0/json": {"city": "Munich", "country": "DE"},
         })
         result = self.run_script("-q", "6", "-p", "2")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -313,7 +313,7 @@ class IntegrationTests(unittest.TestCase):
             '"ECS: 192.0.2.0/24"'
         )
         self.set_http({
-            "https://ip.addr.tools/172.69.149.0":
+            "https://ipinfo.io/172.69.149.0/json":
                 {"city": "Munich", "region": "Bavaria", "country": "DE", "org": "Wrong DNS"},
         })
         result = self.run_script("-q", "2")
@@ -321,7 +321,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Original DNS | 172.69.149.40 | Munich, Bavaria, DE | UDP",
                       result.stdout)
         self.assertIn("Original DNS | 172.69.149.40 | 192.0.2.0/24", result.stdout)
-        self.assertEqual(self.http_calls(), ["https://ip.addr.tools/172.69.149.0"])
+        self.assertEqual(self.http_calls(), ["https://ipinfo.io/172.69.149.0/json"])
 
     def test_provider_only_enrichment_preserves_dns_geo(self):
         self.env["MOCK_MODE"] = "custom"
@@ -342,7 +342,7 @@ class IntegrationTests(unittest.TestCase):
         self.set_http({
             "https://dnscheck.tools/known-ipranges.json":
                 [{"desc": "Cloudflare", "ranges": ["2400:cb00::/32"]}],
-            "https://ip.addr.tools/2400:cb00:696:1000::":
+            "https://ipinfo.io/2400:cb00:696:1000::/json":
                 {"city": "Munich", "region": "", "country": "DE"},
         })
         result = self.run_script("-q", "6", "-p", "2")
@@ -351,7 +351,7 @@ class IntegrationTests(unittest.TestCase):
             self.assertIn(f"Cloudflare | 2400:cb00:696:1024::ac45:{suffix} | Munich, DE | UDP",
                           result.stdout)
         self.assertEqual(self.http_calls().count(
-            "https://ip.addr.tools/2400:cb00:696:1000::"), 1)
+            "https://ipinfo.io/2400:cb00:696:1000::/json"), 1)
         self.assertEqual(len(self.http_calls()), 2)
 
     def test_rdap_bootstrap_registrant_template_and_range_cache(self):
@@ -369,7 +369,7 @@ class IntegrationTests(unittest.TestCase):
         responses = {
             "https://dnscheck.tools/known-ipranges.json":
                 [{"desc": "DNS hosted by {}", "ranges": ["172.69.149.0/24"]}],
-            "https://ip.addr.tools/172.69.149.0": {"country": "DE"},
+            "https://ipinfo.io/172.69.149.0/json": {"country": "DE"},
             "https://data.iana.org/rdap/ipv4.json": {"services": [
                 [["172.0.0.0/8"], ["http://insecure.invalid/", "https://rdap.example/"]],
             ]},
@@ -403,7 +403,7 @@ class IntegrationTests(unittest.TestCase):
         responses = {
             "https://data.iana.org/rdap/ipv6.json": {"services": [
                 [["2400:cb00::/32"], ["https://rdap.example/"]]]},
-            "https://ip.addr.tools/2400:cb00:696:1000::": {"country": "DE"},
+            "https://ipinfo.io/2400:cb00:696:1000::/json": {"country": "DE"},
         }
         for suffix in ("9528", "9529"):
             responses["https://rdap.example/ip/2400:cb00:696:1024::ac45:" + suffix] = rdap
@@ -420,7 +420,7 @@ class IntegrationTests(unittest.TestCase):
         self.set_http({
             "https://dnscheck.tools/known-ipranges.json":
                 [{"desc": "Cloudflare", "ranges": ["172.69.149.0/24"]}],
-            "https://ip.addr.tools/172.69.149.0": "INVALID_JSON",
+            "https://ipinfo.io/172.69.149.0/json": "INVALID_JSON",
         })
         result = self.run_script("-q", "6", "-p", "2")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -443,7 +443,7 @@ class IntegrationTests(unittest.TestCase):
         self.set_http({
             "https://dnscheck.tools/known-ipranges.json":
                 [{"desc": "Cloud\tflare\nInjected", "ranges": ["172.69.149.0/24"]}],
-            "https://ip.addr.tools/172.69.149.0":
+            "https://ipinfo.io/172.69.149.0/json":
                 {"city": "Munich\r", "region": 123, "country": "DE\x1b"},
         })
         result = self.run_script("-q", "2")
